@@ -51,24 +51,6 @@ A modern, responsive web-based **Bank Management System** interface inspired by 
 - **Icons & Typography:** Font Awesome 6, Google Fonts (`Inter`)
 - **Storage:** Browser `localStorage` (JSON-based state persistence)
 
----
-
-## 🚀 Getting Started
-
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com/your-username/nexusbank-web-ui.git
-   ```
-2. **Navigate to the project directory:**
-   ```bash
-   cd nexusbank-web-ui
-   ```
-3. **Run the application:**
-   - Simply open `index.html` in any modern web browser (Chrome, Edge, Firefox, Brave), **or**
-   - Use the **Live Server** extension in VS Code for local development.
-
----
-
 ## 🧪 Demo Credentials
 
 You can use the **Instant Demo Access** buttons on the login screen, or sign in manually with the pre-seeded accounts:
