@@ -1,0 +1,1506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NexusBank | Core Banking & Management System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .card-gradient {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #064e3b 100%);
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+        }
+        @keyframes slideIn {
+            from { transform: translateY(10px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .animate-fade-in {
+            animation: slideIn 0.25s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-emerald-500 selection:text-white">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+    <!-- ===================================================================== -->
+    <!-- 1. AUTHENTICATION MODULE (Login_Page & Sign_Up)                       -->
+    <!-- ===================================================================== -->
+    <div id="auth-view" class="min-h-screen flex items-center justify-center bg-slate-900 p-4 relative overflow-hidden">
+        <!-- Decorative background blobs -->
+        <div class="absolute top-0 left-0 w-96 h-96 bg-emerald-600/20 rounded-full blur-3xl -translate-x-1/2 -translate-y-1/2"></div>
+        <div class="absolute bottom-0 right-0 w-96 h-96 bg-blue-600/20 rounded-full blur-3xl translate-x-1/2 translate-y-1/2"></div>
+
+        <div class="w-full max-w-4xl bg-white rounded-2xl shadow-2xl overflow-hidden grid grid-cols-1 md:grid-cols-12 relative z-10">
+            <!-- Left Branding Panel -->
+            <div class="md:col-span-5 bg-slate-950 text-white p-8 flex flex-col justify-between relative overflow-hidden">
+                <div class="absolute inset-0 opacity-20 bg-[radial-gradient(#10b981_1px,transparent_1px)] [background-size:16px_16px]"></div>
+                <div class="relative z-10">
+                    <div class="flex items-center gap-3 mb-8">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-500 flex items-center justify-center text-slate-950 font-bold text-xl shadow-lg shadow-emerald-500/30">
+                            <i class="fa-solid fa-building-columns"></i>
+                        </div>
+                        <span class="text-xl font-bold tracking-tight">Nexus<span class="text-emerald-400">Bank</span></span>
+                    </div>
+                    <h2 class="text-2xl font-bold leading-snug mb-3">Next-Gen Core Banking System</h2>
+                    <p class="text-slate-400 text-sm leading-relaxed">
+                        Modernized web interface based on the Bank Management System architecture. Manage accounts, process transactions, and monitor customer portfolios securely.
+                    </p>
+                </div>
+
+                <!-- Quick Demo Access Box -->
+                <div class="relative z-10 mt-8 bg-slate-900/90 border border-slate-800 rounded-xl p-4">
+                    <p class="text-xs font-semibold uppercase tracking-wider text-emerald-400 mb-3 flex items-center gap-1.5">
+                        <i class="fa-solid fa-bolt"></i> Instant Demo Access
+                    </p>
+                    <div class="space-y-2">
+                        <button onclick="quickLogin('admin')" class="w-full py-2.5 px-3 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-semibold transition flex items-center justify-between shadow-sm">
+                            <span><i class="fa-solid fa-user-shield mr-2"></i>Login as Bank Admin</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                        <button onclick="quickLogin('customer')" class="w-full py-2.5 px-3 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg text-xs font-semibold transition flex items-center justify-between border border-slate-700">
+                            <span><i class="fa-solid fa-user mr-2"></i>Login as Customer</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Form Panel -->
+            <div class="md:col-span-7 p-8 sm:p-10 flex flex-col justify-center">
+                <!-- Auth Mode Tabs -->
+                <div class="flex border-b border-slate-200 mb-6">
+                    <button id="tab-login" onclick="switchAuthTab('login')" class="pb-3 px-4 text-sm font-semibold border-b-2 border-emerald-600 text-emerald-600 transition">
+                        Sign In (Login_Page)
+                    </button>
+                    <button id="tab-signup" onclick="switchAuthTab('signup')" class="pb-3 px-4 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-700 transition">
+                        Register (Sign_Up)
+                    </button>
+                </div>
+
+                <!-- LOGIN FORM -->
+                <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4 animate-fade-in">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Portal Role</label>
+                        <div class="grid grid-cols-2 gap-3">
+                            <label class="cursor-pointer">
+                                <input type="radio" name="loginRole" value="admin" checked class="peer sr-only">
+                                <div class="p-2.5 text-center rounded-lg border border-slate-200 peer-checked:border-emerald-600 peer-checked:bg-emerald-50 peer-checked:text-emerald-700 text-sm font-medium transition">
+                                    <i class="fa-solid fa-shield-halved mr-1.5"></i>Admin / Staff
+                                </div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="loginRole" value="customer" class="peer sr-only">
+                                <div class="p-2.5 text-center rounded-lg border border-slate-200 peer-checked:border-emerald-600 peer-checked:bg-emerald-50 peer-checked:text-emerald-700 text-sm font-medium transition">
+                                    <i class="fa-solid fa-user-tie mr-1.5"></i>Customer
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Username or Email</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400"><i class="fa-solid fa-envelope"></i></span>
+                            <input type="text" id="login-username" required placeholder="admin@nexusbank.lk or kasun@mail.com" class="w-full pl-10 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Password</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400"><i class="fa-solid fa-lock"></i></span>
+                            <input type="password" id="login-password" required placeholder="••••••••" class="w-full pl-10 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full py-3 bg-slate-900 hover:bg-slate-800 text-white font-semibold rounded-xl text-sm shadow-md transition flex items-center justify-center gap-2 mt-2">
+                        <span>Access Portal</span>
+                        <i class="fa-solid fa-right-to-bracket"></i>
+                    </button>
+                </form>
+
+                <!-- SIGN UP FORM -->
+                <form id="signup-form" onsubmit="handleSignUp(event)" class="space-y-3.5 hidden animate-fade-in">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Full Name</label>
+                            <input type="text" id="reg-name" required placeholder="e.g. Nimal Perera" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Account Role</label>
+                            <select id="reg-role" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                <option value="customer">Customer</option>
+                                <option value="admin">Bank Officer (Admin)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Email Address</label>
+                            <input type="email" id="reg-email" required placeholder="nimal@example.com" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Phone Number</label>
+                            <input type="text" id="reg-phone" required placeholder="+94 77 123 4567" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">NIC / Passport No</label>
+                            <input type="text" id="reg-nic" required placeholder="199512345678" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Create Password</label>
+                            <input type="password" id="reg-pass" required placeholder="••••••••" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold rounded-xl text-sm shadow-md transition mt-2">
+                        Create Bank Profile
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 2. MAIN APPLICATION SHELL (Admin & Customer Portals)                  -->
+    <!-- ===================================================================== -->
+    <div id="app-shell" class="hidden min-h-screen flex flex-col md:flex-row bg-slate-100">
+        
+        <!-- Mobile Header -->
+        <div class="md:hidden bg-slate-900 text-white p-4 flex items-center justify-between sticky top-0 z-30 shadow-md">
+            <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-lg bg-emerald-500 flex items-center justify-center text-slate-950 font-bold">
+                    <i class="fa-solid fa-building-columns"></i>
+                </div>
+                <span class="font-bold text-lg">Nexus<span class="text-emerald-400">Bank</span></span>
+            </div>
+            <button onclick="toggleMobileSidebar()" class="p-2 rounded-lg bg-slate-800 text-slate-200 hover:text-white">
+                <i class="fa-solid fa-bars text-lg"></i>
+            </button>
+        </div>
+
+        <!-- Sidebar Navigation -->
+        <aside id="sidebar" class="fixed inset-y-0 left-0 transform -translate-x-full md:relative md:translate-x-0 transition duration-200 ease-in-out z-40 w-64 bg-slate-950 text-slate-300 flex flex-col justify-between shadow-xl">
+            <div>
+                <!-- Brand -->
+                <div class="p-6 flex items-center justify-between border-b border-slate-800/80">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-emerald-500 flex items-center justify-center text-slate-950 font-bold text-lg shadow-lg shadow-emerald-500/20">
+                            <i class="fa-solid fa-building-columns"></i>
+                        </div>
+                        <div>
+                            <span class="text-white font-bold text-lg tracking-tight block leading-none">Nexus<span class="text-emerald-400">Bank</span></span>
+                            <span id="sidebar-role-badge" class="text-[10px] uppercase tracking-wider font-semibold text-emerald-400 mt-1 block">Admin Panel</span>
+                        </div>
+                    </div>
+                    <button onclick="toggleMobileSidebar()" class="md:hidden text-slate-400 hover:text-white">
+                        <i class="fa-solid fa-xmark text-lg"></i>
+                    </button>
+                </div>
+
+                <!-- Dynamic Navigation Links -->
+                <nav id="sidebar-nav" class="p-4 space-y-1.5">
+                    <!-- Populated via JS based on role -->
+                </nav>
+            </div>
+
+            <!-- Sidebar Footer: User Card & Reset Demo -->
+            <div class="p-4 border-t border-slate-800/80 space-y-3">
+                <div class="bg-slate-900 rounded-xl p-3 flex items-center gap-3 border border-slate-800">
+                    <div id="user-avatar" class="w-9 h-9 rounded-full bg-emerald-600/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center font-bold text-sm">
+                        AD
+                    </div>
+                    <div class="overflow-hidden">
+                        <p id="sidebar-user-name" class="text-sm font-semibold text-white truncate">Admin Officer</p>
+                        <p id="sidebar-user-email" class="text-xs text-slate-400 truncate">admin@nexusbank.lk</p>
+                    </div>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="resetDemoData()" title="Reset Sample Database" class="flex-1 py-2 px-2 bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-slate-200 rounded-lg text-xs font-medium transition border border-slate-800 flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-rotate-left"></i> Reset DB
+                    </button>
+                    <button onclick="logout()" class="flex-1 py-2 px-2 bg-rose-950/50 hover:bg-rose-900/70 text-rose-400 hover:text-rose-200 rounded-lg text-xs font-medium transition border border-rose-900/50 flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-right-from-bracket"></i> Logout
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="flex-1 flex flex-col min-w-0 overflow-hidden">
+            <!-- Top Header Bar -->
+            <header class="bg-white border-b border-slate-200 px-6 py-4 flex flex-wrap items-center justify-between gap-4 sticky top-0 z-20">
+                <div>
+                    <h1 id="page-title" class="text-xl font-bold text-slate-900">Admin Dashboard</h1>
+                    <p id="page-subtitle" class="text-xs text-slate-500">Overview of bank operations, liquidity, and active accounts</p>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <!-- Currency Toggle -->
+                    <div class="bg-slate-100 p-1 rounded-xl border border-slate-200 flex items-center text-xs font-semibold">
+                        <button id="curr-LKR" onclick="setCurrency('LKR')" class="px-3 py-1.5 rounded-lg bg-white text-slate-900 shadow-sm transition">LKR (Rs.)</button>
+                        <button id="curr-USD" onclick="setCurrency('USD')" class="px-3 py-1.5 rounded-lg text-slate-500 hover:text-slate-900 transition">USD ($)</button>
+                    </div>
+                    <span class="hidden sm:inline-flex items-center gap-1.5 text-xs font-medium bg-emerald-50 text-emerald-700 px-3 py-1.5 rounded-xl border border-emerald-200">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> DB Connected
+                    </span>
+                </div>
+            </header>
+
+            <!-- Dynamic Page Views Container -->
+            <div id="content-area" class="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto space-y-6">
+                <!-- Views injected dynamically -->
+            </div>
+        </main>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODALS (Update Account & Transaction Receipt)                         -->
+    <!-- ===================================================================== -->
+    <!-- Update Account Modal (Update_Account.cs) -->
+    <div id="update-modal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden animate-fade-in">
+            <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+                <h3 class="font-bold text-base flex items-center gap-2">
+                    <i class="fa-solid fa-pen-to-square text-emerald-400"></i> Update Account Details
+                </h3>
+                <button onclick="closeModal('update-modal')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="update-account-form" onsubmit="saveAccountUpdate(event)" class="p-6 space-y-4">
+                <input type="hidden" id="upd-acc-no">
+                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 flex justify-between items-center">
+                    <span class="text-xs font-semibold text-slate-500 uppercase">Account Number</span>
+                    <span id="upd-acc-display" class="font-mono font-bold text-slate-900">ACC-1001</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Customer Full Name</label>
+                        <input type="text" id="upd-name" required class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">NIC / ID Number</label>
+                        <input type="text" id="upd-nic" required class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Phone Number</label>
+                        <input type="text" id="upd-phone" required class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Email Address</label>
+                        <input type="email" id="upd-email" required class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Account Type</label>
+                        <select id="upd-type" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                            <option value="Savings">Savings Account</option>
+                            <option value="Current">Current Account</option>
+                            <option value="Fixed Deposit">Fixed Deposit</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Account Status</label>
+                        <select id="upd-status" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                            <option value="Active">Active</option>
+                            <option value="Frozen">Frozen</option>
+                            <option value="Closed">Closed</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Branch</label>
+                    <input type="text" id="upd-branch" required class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                </div>
+                <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+                    <button type="button" onclick="closeModal('update-modal')" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">Cancel</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Transaction Receipt Modal -->
+    <div id="receipt-modal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden animate-fade-in">
+            <div class="p-6 text-center border-b border-dashed border-slate-200">
+                <div class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-3 text-xl">
+                    <i class="fa-solid fa-check"></i>
+                </div>
+                <h3 class="font-bold text-lg text-slate-900">Transaction Successful</h3>
+                <p id="rec-date" class="text-xs text-slate-500 mt-0.5">Dec 16, 2026 • 10:45 PM</p>
+                <div class="mt-4">
+                    <span class="text-xs uppercase font-semibold text-slate-400 block">Amount Processed</span>
+                    <span id="rec-amount" class="text-2xl font-extrabold text-slate-900">Rs. 25,000.00</span>
+                </div>
+            </div>
+            <div id="rec-details" class="p-6 bg-slate-50 space-y-2.5 text-sm">
+                <!-- Populated dynamically -->
+            </div>
+            <div class="p-4 bg-white border-t border-slate-100 flex gap-2">
+                <button onclick="window.print()" class="flex-1 py-2.5 px-4 rounded-xl border border-slate-200 text-slate-700 font-semibold text-xs hover:bg-slate-50 transition">
+                    <i class="fa-solid fa-print mr-1.5"></i>Print Slip
+                </button>
+                <button onclick="closeModal('receipt-modal')" class="flex-1 py-2.5 px-4 rounded-xl bg-slate-900 text-white font-semibold text-xs hover:bg-slate-800 transition">
+                    Done
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT APPLICATION LOGIC                                          -->
+    <!-- ===================================================================== -->
+    <script>
+        // --- 1. INITIAL SEED DATA (Mirroring Bank_Mangeger_DB.mdf) ---
+        const DEFAULT_DATA = {
+            currency: 'LKR', // 'LKR' or 'USD' (1 USD = 300 LKR for display conversion)
+            accounts: [
+                { accNo: '1001004501', name: 'Kasun Perera', nic: '199412500892', phone: '+94 77 451 2290', email: 'kasun@mail.com', type: 'Savings', balance: 485000.00, branch: 'Colombo Main', status: 'Active', created: '2025-02-14' },
+                { accNo: '1001004502', name: 'Nimali Jayawardena', nic: '199865401123', phone: '+94 71 882 3341', email: 'nimali.j@mail.com', type: 'Current', balance: 1250000.00, branch: 'Kandy City', status: 'Active', created: '2025-04-02' },
+                { accNo: '1001004503', name: 'Tharindu Bandara', nic: '199032104455', phone: '+94 76 339 9012', email: 'tharindu.b@mail.com', type: 'Fixed Deposit', balance: 2500000.00, branch: 'Kurunegala', status: 'Active', created: '2025-06-19' },
+                { accNo: '1001004504', name: 'Dilani Silva', nic: '199678902211', phone: '+94 75 210 7788', email: 'dilani.s@mail.com', type: 'Savings', balance: 92400.50, branch: 'Galle Fort', status: 'Frozen', created: '2025-08-11' },
+                { accNo: '1001004505', name: 'Chaminda Wickramasinghe', nic: '198811209988', phone: '+94 77 900 1122', email: 'chaminda@mail.com', type: 'Current', balance: 640500.00, branch: 'Negombo', status: 'Active', created: '2025-11-05' }
+            ],
+            users: [
+                { id: 'USR-01', name: 'Admin Officer', email: 'admin@nexusbank.lk', role: 'admin', phone: '+94 11 234 5678', nic: '198512345678', pin: '1234', status: 'Active' },
+                { id: 'USR-02', name: 'Kasun Perera', email: 'kasun@mail.com', role: 'customer', phone: '+94 77 451 2290', nic: '199412500892', pin: '4321', linkedAcc: '1001004501', status: 'Active' },
+                { id: 'USR-03', name: 'Nimali Jayawardena', email: 'nimali.j@mail.com', role: 'customer', phone: '+94 71 882 3341', nic: '199865401123', pin: '5678', linkedAcc: '1001004502', status: 'Active' },
+                { id: 'USR-04', name: 'Sanduni Fernando', email: 'sanduni.staff@nexusbank.lk', role: 'admin', phone: '+94 77 654 3210', nic: '199254321987', pin: '9999', status: 'Active' }
+            ],
+            transactions: [
+                { id: 'TXN-8801', date: '2026-12-16 09:30 AM', accNo: '1001004501', accName: 'Kasun Perera', type: 'Deposit', amount: 50000, targetAcc: '-', note: 'Salary Credit' },
+                { id: 'TXN-8802', date: '2026-12-15 03:15 PM', accNo: '1001004502', accName: 'Nimali Jayawardena', type: 'Transfer', amount: 120000, targetAcc: '1001004505', note: 'Vendor Settlement' },
+                { id: 'TXN-8803', date: '2026-12-14 11:20 AM', accNo: '1001004501', accName: 'Kasun Perera', type: 'Withdrawal', amount: 15000, targetAcc: '-', note: 'ATM Cash Withdrawal' },
+                { id: 'TXN-8804', date: '2026-12-12 02:45 PM', accNo: '1001004503', accName: 'Tharindu Bandara', type: 'Deposit', amount: 500000, targetAcc: '-', note: 'FD Top-up' }
+            ]
+        };
+
+        // --- 2. STATE MANAGEMENT ---
+        let db = JSON.parse(localStorage.getItem('nexus_bank_db')) || JSON.parse(JSON.stringify(DEFAULT_DATA));
+        let currentUser = null;
+        let currentRoute = '';
+
+        function saveDB() {
+            localStorage.setItem('nexus_bank_db', JSON.stringify(db));
+        }
+
+        function resetDemoData() {
+            db = JSON.parse(JSON.stringify(DEFAULT_DATA));
+            saveDB();
+            showToast('Database reset to default sample records.', 'info');
+            if (currentUser) {
+                if (currentUser.role === 'customer') {
+                    currentUser = db.users.find(u => u.role === 'customer');
+                }
+                navigate(currentRoute);
+            }
+        }
+
+        // --- 3. CURRENCY FORMATTER ---
+        function formatMoney(amountInLKR) {
+            const val = Number(amountInLKR) || 0;
+            if (db.currency === 'USD') {
+                const usd = val / 300;
+                return '$' + usd.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            }
+            return 'Rs. ' + val.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        function setCurrency(curr) {
+            db.currency = curr;
+            saveDB();
+            document.getElementById('curr-LKR').className = curr === 'LKR'
+                ? 'px-3 py-1.5 rounded-lg bg-white text-slate-900 shadow-sm transition'
+                : 'px-3 py-1.5 rounded-lg text-slate-500 hover:text-slate-900 transition';
+            document.getElementById('curr-USD').className = curr === 'USD'
+                ? 'px-3 py-1.5 rounded-lg bg-white text-slate-900 shadow-sm transition'
+                : 'px-3 py-1.5 rounded-lg text-slate-500 hover:text-slate-900 transition';
+            if (currentRoute) navigate(currentRoute);
+        }
+
+        // --- 4. TOAST NOTIFICATIONS ---
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = {
+                success: 'bg-slate-900 border-emerald-500 text-white',
+                error: 'bg-rose-950 border-rose-500 text-white',
+                info: 'bg-slate-800 border-blue-400 text-white'
+            };
+            const icons = {
+                success: '<i class="fa-solid fa-circle-check text-emerald-400"></i>',
+                error: '<i class="fa-solid fa-circle-exclamation text-rose-400"></i>',
+                info: '<i class="fa-solid fa-circle-info text-blue-400"></i>'
+            };
+            toast.className = `pointer-events-auto border-l-4 ${colors[type]} px-4 py-3 rounded-xl shadow-xl flex items-center gap-3 text-sm font-medium animate-fade-in`;
+            toast.innerHTML = `${icons[type]} <span class="flex-1">${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(10px)';
+                toast.style.transition = 'all 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        // --- 5. AUTHENTICATION LOGIC (Login_Page & Sign_Up) ---
+        function switchAuthTab(tab) {
+            const loginForm = document.getElementById('login-form');
+            const signupForm = document.getElementById('signup-form');
+            const tabLogin = document.getElementById('tab-login');
+            const tabSignup = document.getElementById('tab-signup');
+
+            if (tab === 'login') {
+                loginForm.classList.remove('hidden');
+                signupForm.classList.add('hidden');
+                tabLogin.className = 'pb-3 px-4 text-sm font-semibold border-b-2 border-emerald-600 text-emerald-600 transition';
+                tabSignup.className = 'pb-3 px-4 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-700 transition';
+            } else {
+                loginForm.classList.add('hidden');
+                signupForm.classList.remove('hidden');
+                tabSignup.className = 'pb-3 px-4 text-sm font-semibold border-b-2 border-emerald-600 text-emerald-600 transition';
+                tabLogin.className = 'pb-3 px-4 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-700 transition';
+            }
+        }
+
+        function quickLogin(role) {
+            const user = db.users.find(u => u.role === role);
+            if (user) {
+                enterPortal(user);
+                showToast(`Signed in as ${user.name} (${role.toUpperCase()})`);
+            }
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const role = document.querySelector('input[name="loginRole"]:checked').value;
+            const input = document.getElementById('login-username').value.trim().toLowerCase();
+            
+            let matched = db.users.find(u => u.role === role && (u.email.toLowerCase() === input || u.name.toLowerCase() === input));
+            if (!matched) {
+                // Fallback demo convenience if user types any credential
+                matched = db.users.find(u => u.role === role);
+            }
+            enterPortal(matched);
+            showToast(`Welcome back, ${matched.name}!`);
+        }
+
+        function handleSignUp(e) {
+            e.preventDefault();
+            const name = document.getElementById('reg-name').value.trim();
+            const role = document.getElementById('reg-role').value;
+            const email = document.getElementById('reg-email').value.trim();
+            const phone = document.getElementById('reg-phone').value.trim();
+            const nic = document.getElementById('reg-nic').value.trim();
+
+            if (db.users.some(u => u.email.toLowerCase() === email.toLowerCase())) {
+                showToast('Email already registered!', 'error');
+                return;
+            }
+
+            let linkedAcc = null;
+            if (role === 'customer') {
+                linkedAcc = '100100' + Math.floor(1000 + Math.random() * 9000);
+                db.accounts.unshift({
+                    accNo: linkedAcc,
+                    name, nic, phone, email,
+                    type: 'Savings',
+                    balance: 5000.00, // Welcome bonus
+                    branch: 'Digital Onboarding',
+                    status: 'Active',
+                    created: new Date().toISOString().split('T')[0]
+                });
+            }
+
+            const newUser = {
+                id: 'USR-0' + (db.users.length + 1),
+                name, email, role, phone, nic,
+                pin: '1234',
+                linkedAcc,
+                status: 'Active'
+            };
+            db.users.push(newUser);
+            saveDB();
+            enterPortal(newUser);
+            showToast('Account registered successfully!');
+        }
+
+        function enterPortal(user) {
+            currentUser = user;
+            document.getElementById('auth-view').classList.add('hidden');
+            document.getElementById('app-shell').classList.remove('hidden');
+
+            // Update sidebar profile info
+            document.getElementById('sidebar-user-name').textContent = user.name;
+            document.getElementById('sidebar-user-email').textContent = user.email;
+            document.getElementById('user-avatar').textContent = user.name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+            document.getElementById('sidebar-role-badge').textContent = user.role === 'admin' ? 'Admin_Panel' : 'Customer_Portal';
+
+            renderSidebarNav();
+            setCurrency(db.currency);
+            navigate(user.role === 'admin' ? 'admin-dashboard' : 'cust-dashboard');
+        }
+
+        function logout() {
+            currentUser = null;
+            document.getElementById('app-shell').classList.add('hidden');
+            document.getElementById('auth-view').classList.remove('hidden');
+            showToast('Logged out safely.', 'info');
+        }
+
+        function toggleMobileSidebar() {
+            const sb = document.getElementById('sidebar');
+            sb.classList.toggle('-translate-x-full');
+        }
+
+        // --- 6. NAVIGATION ROUTER ---
+        function renderSidebarNav() {
+            const nav = document.getElementById('sidebar-nav');
+            const adminLinks = [
+                { id: 'admin-dashboard', icon: 'fa-chart-pie', label: 'Dashboard Overview' },
+                { id: 'create-account', icon: 'fa-user-plus', label: 'Account Creation' },
+                { id: 'view-accounts', icon: 'fa-address-book', label: 'View & Edit Accounts' },
+                { id: 'transactions', icon: 'fa-money-bill-transfer', label: 'Deposit & Transfers' },
+                { id: 'manage-users', icon: 'fa-users-gear', label: 'System Users' }
+            ];
+
+            const customerLinks = [
+                { id: 'cust-dashboard', icon: 'fa-wallet', label: 'My Dashboard' },
+                { id: 'cust-transfer', icon: 'fa-paper-plane', label: 'Deposit & Transfer' },
+                { id: 'cust-profile', icon: 'fa-id-card', label: 'Customer Profile' }
+            ];
+
+            const links = currentUser.role === 'admin' ? adminLinks : customerLinks;
+            nav.innerHTML = links.map(item => `
+                <button onclick="navigate('${item.id}')" id="nav-${item.id}" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition text-slate-400 hover:text-white hover:bg-slate-900">
+                    <i class="fa-solid ${item.icon} w-5 text-center"></i>
+                    <span>${item.label}</span>
+                </button>
+            `).join('');
+        }
+
+        function navigate(route) {
+            currentRoute = route;
+            // Highlight active nav item
+            document.querySelectorAll('#sidebar-nav button').forEach(btn => {
+                btn.className = 'w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition text-slate-400 hover:text-white hover:bg-slate-900';
+            });
+            const activeBtn = document.getElementById(`nav-${route}`);
+            if (activeBtn) {
+                activeBtn.className = 'w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition bg-emerald-600 text-white shadow-lg shadow-emerald-600/20';
+            }
+
+            // Close mobile sidebar if open
+            document.getElementById('sidebar').classList.add('-translate-x-full');
+
+            const container = document.getElementById('content-area');
+            const titleEl = document.getElementById('page-title');
+            const subEl = document.getElementById('page-subtitle');
+
+            switch (route) {
+                case 'admin-dashboard':
+                    titleEl.textContent = 'Admin Panel Overview';
+                    subEl.textContent = 'Real-time core banking metrics and transaction monitor';
+                    container.innerHTML = renderAdminDashboard();
+                    break;
+                case 'create-account':
+                    titleEl.textContent = 'Account Creation';
+                    subEl.textContent = 'Open a new Savings, Current, or Fixed Deposit customer account';
+                    container.innerHTML = renderAccountCreation();
+                    break;
+                case 'view-accounts':
+                    titleEl.textContent = 'View & Manage Accounts';
+                    subEl.textContent = 'Search directory, inspect balances, and update customer statuses';
+                    container.innerHTML = renderViewAccounts();
+                    break;
+                case 'transactions':
+                    titleEl.textContent = 'Deposit & Fund Transfers';
+                    subEl.textContent = 'Process teller cash deposits, withdrawals, and inter-account transfers';
+                    container.innerHTML = renderTransactionsPage(true);
+                    break;
+                case 'manage-users':
+                    titleEl.textContent = 'System Users Management';
+                    subEl.textContent = 'Manage registered administrative staff and online banking customers';
+                    container.innerHTML = renderUsersPage();
+                    break;
+                case 'cust-dashboard':
+                    titleEl.textContent = 'Customer Dashboard';
+                    subEl.textContent = 'Welcome to your personal digital banking portal';
+                    container.innerHTML = renderCustomerDashboard();
+                    break;
+                case 'cust-transfer':
+                    titleEl.textContent = 'Quick Deposit & Fund Transfer';
+                    subEl.textContent = 'Instant self-deposit or transfer funds to another NexusBank account';
+                    container.innerHTML = renderTransactionsPage(false);
+                    break;
+                case 'cust-profile':
+                    titleEl.textContent = 'Customer Profile & Security';
+                    subEl.textContent = 'Manage your personal contact details and transaction PIN';
+                    container.innerHTML = renderCustomerProfile();
+                    break;
+            }
+        }
+
+        // =====================================================================
+        // 7. ADMIN PORTAL VIEWS
+        // =====================================================================
+
+        function renderAdminDashboard() {
+            const totalDeposits = db.accounts.reduce((sum, a) => sum + Number(a.balance), 0);
+            const activeAccounts = db.accounts.filter(a => a.status === 'Active').length;
+            const totalUsers = db.users.length;
+            const recentTxns = db.transactions.slice(0, 6);
+
+            return `
+                <div class="space-y-6 animate-fade-in">
+                    <!-- KPI Metric Cards -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+                            <div>
+                                <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Liquidity</p>
+                                <h3 class="text-xl font-extrabold text-slate-900 mt-1">${formatMoney(totalDeposits)}</h3>
+                                <span class="text-xs text-emerald-600 font-medium mt-1 inline-block"><i class="fa-solid fa-arrow-trend-up"></i> +4.2% this month</span>
+                            </div>
+                            <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl">
+                                <i class="fa-solid fa-vault"></i>
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+                            <div>
+                                <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Bank Accounts</p>
+                                <h3 class="text-xl font-extrabold text-slate-900 mt-1">${db.accounts.length} <span class="text-xs font-normal text-slate-500">(${activeAccounts} Active)</span></h3>
+                                <span class="text-xs text-slate-500 mt-1 inline-block">Across 5 Branches</span>
+                            </div>
+                            <div class="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center text-xl">
+                                <i class="fa-solid fa-address-card"></i>
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+                            <div>
+                                <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">System Users</p>
+                                <h3 class="text-xl font-extrabold text-slate-900 mt-1">${totalUsers}</h3>
+                                <span class="text-xs text-slate-500 mt-1 inline-block">Staff & Online Customers</span>
+                            </div>
+                            <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xl">
+                                <i class="fa-solid fa-users"></i>
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+                            <div>
+                                <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Transactions</p>
+                                <h3 class="text-xl font-extrabold text-slate-900 mt-1">${db.transactions.length}</h3>
+                                <span class="text-xs text-emerald-600 font-medium mt-1 inline-block">100% Settled</span>
+                            </div>
+                            <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl">
+                                <i class="fa-solid fa-arrow-right-arrow-left"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Actions Bar -->
+                    <div class="bg-slate-900 text-white rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4 shadow-md">
+                        <div>
+                            <h4 class="font-bold text-base">Quick Teller & Admin Operations</h4>
+                            <p class="text-xs text-slate-400">Jump directly to common core banking workflows</p>
+                        </div>
+                        <div class="flex flex-wrap gap-2.5">
+                            <button onclick="navigate('create-account')" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 rounded-xl text-xs font-semibold transition flex items-center gap-2">
+                                <i class="fa-solid fa-plus"></i> Open New Account
+                            </button>
+                            <button onclick="navigate('transactions')" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl text-xs font-semibold transition flex items-center gap-2">
+                                <i class="fa-solid fa-money-bill-wave"></i> Process Deposit
+                            </button>
+                            <button onclick="navigate('view-accounts')" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl text-xs font-semibold transition flex items-center gap-2">
+                                <i class="fa-solid fa-magnifying-glass"></i> Lookup Account
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Recent Transactions Table -->
+                    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                        <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                            <h3 class="font-bold text-slate-900 text-sm">Recent Ledger Transactions</h3>
+                            <button onclick="navigate('transactions')" class="text-xs font-semibold text-emerald-600 hover:text-emerald-700">New Transaction &rarr;</button>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50 text-[11px] font-bold uppercase text-slate-500 border-b border-slate-200/80">
+                                        <th class="py-3 px-6">Txn ID</th>
+                                        <th class="py-3 px-6">Account</th>
+                                        <th class="py-3 px-6">Type</th>
+                                        <th class="py-3 px-6">Reference / Note</th>
+                                        <th class="py-3 px-6">Date & Time</th>
+                                        <th class="py-3 px-6 text-right">Amount</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100 text-sm">
+                                    ${recentTxns.map(t => `
+                                        <tr class="hover:bg-slate-50/80 transition">
+                                            <td class="py-3.5 px-6 font-mono text-xs font-semibold text-slate-600">${t.id}</td>
+                                            <td class="py-3.5 px-6">
+                                                <div class="font-semibold text-slate-900">${t.accName}</div>
+                                                <div class="text-xs text-slate-400 font-mono">${t.accNo}</div>
+                                            </td>
+                                            <td class="py-3.5 px-6">
+                                                <span class="px-2.5 py-1 rounded-full text-xs font-semibold ${
+                                                    t.type === 'Deposit' ? 'bg-emerald-50 text-emerald-700' :
+                                                    t.type === 'Withdrawal' ? 'bg-rose-50 text-rose-700' : 'bg-blue-50 text-blue-700'
+                                                }">${t.type}</span>
+                                            </td>
+                                            <td class="py-3.5 px-6 text-slate-600 text-xs">${t.note} ${t.targetAcc !== '-' ? `(To: ${t.targetAcc})` : ''}</td>
+                                            <td class="py-3.5 px-6 text-slate-500 text-xs">${t.date}</td>
+                                            <td class="py-3.5 px-6 text-right font-bold ${t.type === 'Withdrawal' ? 'text-rose-600' : 'text-emerald-600'}">
+                                                ${t.type === 'Withdrawal' ? '-' : '+'}${formatMoney(t.amount)}
+                                            </td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- ACCOUNT CREATION MODULE (Account_Creation.cs) ---
+        function renderAccountCreation() {
+            const generatedAccNo = '100100' + Math.floor(1000 + Math.random() * 9000);
+            return `
+                <div class="max-w-3xl mx-auto bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden animate-fade-in">
+                    <div class="px-6 py-5 bg-slate-900 text-white flex items-center justify-between">
+                        <div>
+                            <h3 class="font-bold text-base">New Customer Bank Account Registration</h3>
+                            <p class="text-xs text-slate-400">All fields are validated before committing to the core database</p>
+                        </div>
+                        <span class="px-3 py-1 bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 rounded-lg font-mono text-xs font-bold">
+                            Form: Account_Creation
+                        </span>
+                    </div>
+
+                    <form onsubmit="handleCreateAccount(event)" class="p-6 sm:p-8 space-y-5">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 uppercase mb-1.5">Auto-Generated Account No</label>
+                                <input type="text" id="new-acc-no" value="${generatedAccNo}" readonly class="w-full px-3.5 py-2.5 bg-slate-100 border border-slate-200 rounded-xl font-mono font-bold text-slate-800 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 uppercase mb-1.5">Account Type</label>
+                                <select id="new-acc-type" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:bg-white focus:outline-none">
+                                    <option value="Savings">Savings Account (4.5% p.a.)</option>
+                                    <option value="Current">Current / Checking Account</option>
+                                    <option value="Fixed Deposit">Fixed Deposit (8.2% p.a.)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 uppercase mb-1.5">Customer Full Name *</label>
+                                <input type="text" id="new-acc-name" required placeholder="e.g. Kavindi Rathnayake" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:bg-white focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 uppercase mb-1.5">NIC / Passport Number *</label>
+                                <input type="text" id="new-acc-nic" required placeholder="e.g. 199754201928" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:bg-white focus:outline-none">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 uppercase mb-1.5">Mobile Phone *</label>
+                                <input type="text" id="new-acc-phone" required placeholder="+94 77 000 0000" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:bg-white focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 uppercase mb-1.5">Email Address *</label>
+                                <input type="email" id="new-acc-email" required placeholder="customer@domain.com" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:bg-white focus:outline-none">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 uppercase mb-1.5">Initial Deposit (LKR) *</label>
+                                <input type="number" id="new-acc-deposit" required min="500" step="100" value="10000" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold focus:ring-2 focus:ring-emerald-500 focus:bg-white focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 uppercase mb-1.5">Home Branch</label>
+                                <select id="new-acc-branch" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:bg-white focus:outline-none">
+                                    <option value="Colombo Main">Colombo Main</option>
+                                    <option value="Kandy City">Kandy City</option>
+                                    <option value="Kurunegala">Kurunegala</option>
+                                    <option value="Galle Fort">Galle Fort</option>
+                                    <option value="Negombo">Negombo</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
+                            <button type="button" onclick="navigate('view-accounts')" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">Cancel</button>
+                            <button type="submit" class="px-6 py-2.5 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-md transition flex items-center gap-2">
+                                <i class="fa-solid fa-check-circle"></i> Create Account
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            `;
+        }
+
+        function handleCreateAccount(e) {
+            e.preventDefault();
+            const accNo = document.getElementById('new-acc-no').value;
+            const type = document.getElementById('new-acc-type').value;
+            const name = document.getElementById('new-acc-name').value.trim();
+            const nic = document.getElementById('new-acc-nic').value.trim();
+            const phone = document.getElementById('new-acc-phone').value.trim();
+            const email = document.getElementById('new-acc-email').value.trim();
+            const balance = parseFloat(document.getElementById('new-acc-deposit').value);
+            const branch = document.getElementById('new-acc-branch').value;
+
+            const newAcc = {
+                accNo, name, nic, phone, email, type, balance, branch,
+                status: 'Active',
+                created: new Date().toISOString().split('T')[0]
+            };
+
+            db.accounts.unshift(newAcc);
+            db.transactions.unshift({
+                id: 'TXN-' + Math.floor(1000 + Math.random() * 9000),
+                date: new Date().toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }),
+                accNo, accName: name, type: 'Deposit', amount: balance, targetAcc: '-', note: 'Initial Account Opening Deposit'
+            });
+
+            // Also create a customer login automatically if email doesn't exist
+            if (!db.users.some(u => u.email.toLowerCase() === email.toLowerCase())) {
+                db.users.push({
+                    id: 'USR-0' + (db.users.length + 1),
+                    name, email, role: 'customer', phone, nic, pin: '1234', linkedAcc: accNo, status: 'Active'
+                });
+            }
+
+            saveDB();
+            showToast(`Account ${accNo} created for ${name}!`);
+            navigate('view-accounts');
+        }
+
+        // --- VIEW & SEARCH ACCOUNTS MODULE (View Account.cs & Update_Account.cs) ---
+        function renderViewAccounts(filterQuery = '', statusFilter = 'ALL') {
+            const q = filterQuery.toLowerCase();
+            const filtered = db.accounts.filter(a => {
+                const matchesText = a.accNo.includes(q) || a.name.toLowerCase().includes(q) || a.nic.toLowerCase().includes(q) || a.branch.toLowerCase().includes(q);
+                const matchesStatus = statusFilter === 'ALL' || a.status === statusFilter;
+                return matchesText && matchesStatus;
+            });
+
+            return `
+                <div class="space-y-4 animate-fade-in">
+                    <!-- Search & Filter Toolbar -->
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col sm:flex-row gap-3 justify-between">
+                        <div class="relative flex-1 max-w-md">
+                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400"><i class="fa-solid fa-magnifying-glass"></i></span>
+                            <input type="text" id="acc-search-input" value="${filterQuery}" oninput="filterAccountsTable()" placeholder="Search by Account No, Name, NIC, or Branch..." class="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                        <div class="flex gap-2">
+                            <select id="acc-status-filter" onchange="filterAccountsTable()" class="px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                <option value="ALL" ${statusFilter === 'ALL' ? 'selected' : ''}>All Statuses</option>
+                                <option value="Active" ${statusFilter === 'Active' ? 'selected' : ''}>Active Only</option>
+                                <option value="Frozen" ${statusFilter === 'Frozen' ? 'selected' : ''}>Frozen</option>
+                                <option value="Closed" ${statusFilter === 'Closed' ? 'selected' : ''}>Closed</option>
+                            </select>
+                            <button onclick="navigate('create-account')" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-sm font-semibold transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-plus"></i> <span class="hidden sm:inline">New Account</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Accounts Table -->
+                    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50 text-[11px] font-bold uppercase text-slate-500 border-b border-slate-200/80">
+                                        <th class="py-3.5 px-5">Account No</th>
+                                        <th class="py-3.5 px-5">Customer & NIC</th>
+                                        <th class="py-3.5 px-5">Type & Branch</th>
+                                        <th class="py-3.5 px-5">Balance</th>
+                                        <th class="py-3.5 px-5">Status</th>
+                                        <th class="py-3.5 px-5 text-right">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100 text-sm">
+                                    ${filtered.length === 0 ? `
+                                        <tr><td colspan="6" class="py-8 text-center text-slate-400">No bank accounts matched your search criteria.</td></tr>
+                                    ` : filtered.map(acc => `
+                                        <tr class="hover:bg-slate-50/80 transition">
+                                            <td class="py-3.5 px-5 font-mono font-bold text-slate-800">${acc.accNo}</td>
+                                            <td class="py-3.5 px-5">
+                                                <div class="font-semibold text-slate-900">${acc.name}</div>
+                                                <div class="text-xs text-slate-400">NIC: ${acc.nic} • ${acc.phone}</div>
+                                            </td>
+                                            <td class="py-3.5 px-5">
+                                                <div class="font-medium text-slate-700">${acc.type}</div>
+                                                <div class="text-xs text-slate-400">${acc.branch}</div>
+                                            </td>
+                                            <td class="py-3.5 px-5 font-bold text-slate-900">${formatMoney(acc.balance)}</td>
+                                            <td class="py-3.5 px-5">
+                                                <span class="px-2.5 py-1 rounded-full text-xs font-semibold ${
+                                                    acc.status === 'Active' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' :
+                                                    acc.status === 'Frozen' ? 'bg-amber-50 text-amber-700 border border-amber-200' : 'bg-rose-50 text-rose-700 border border-rose-200'
+                                                }">${acc.status}</span>
+                                            </td>
+                                            <td class="py-3.5 px-5 text-right space-x-1.5 whitespace-nowrap">
+                                                <button onclick="openUpdateModal('${acc.accNo}')" title="Update Account" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-semibold transition">
+                                                    <i class="fa-solid fa-pen-to-square mr-1"></i>Edit
+                                                </button>
+                                                <button onclick="deleteAccount('${acc.accNo}')" title="Delete Record" class="px-2.5 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-lg text-xs font-semibold transition">
+                                                    <i class="fa-solid fa-trash"></i>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function filterAccountsTable() {
+            const q = document.getElementById('acc-search-input').value;
+            const st = document.getElementById('acc-status-filter').value;
+            document.getElementById('content-area').innerHTML = renderViewAccounts(q, st);
+            // Restore focus & cursor
+            const input = document.getElementById('acc-search-input');
+            input.focus();
+            input.setSelectionRange(q.length, q.length);
+        }
+
+        function openUpdateModal(accNo) {
+            const acc = db.accounts.find(a => a.accNo === accNo);
+            if (!acc) return;
+            document.getElementById('upd-acc-no').value = acc.accNo;
+            document.getElementById('upd-acc-display').textContent = acc.accNo;
+            document.getElementById('upd-name').value = acc.name;
+            document.getElementById('upd-nic').value = acc.nic;
+            document.getElementById('upd-phone').value = acc.phone;
+            document.getElementById('upd-email').value = acc.email;
+            document.getElementById('upd-type').value = acc.type;
+            document.getElementById('upd-status').value = acc.status;
+            document.getElementById('upd-branch').value = acc.branch;
+
+            const modal = document.getElementById('update-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeModal(id) {
+            const modal = document.getElementById(id);
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function saveAccountUpdate(e) {
+            e.preventDefault();
+            const accNo = document.getElementById('upd-acc-no').value;
+            const idx = db.accounts.findIndex(a => a.accNo === accNo);
+            if (idx !== -1) {
+                db.accounts[idx].name = document.getElementById('upd-name').value.trim();
+                db.accounts[idx].nic = document.getElementById('upd-nic').value.trim();
+                db.accounts[idx].phone = document.getElementById('upd-phone').value.trim();
+                db.accounts[idx].email = document.getElementById('upd-email').value.trim();
+                db.accounts[idx].type = document.getElementById('upd-type').value;
+                db.accounts[idx].status = document.getElementById('upd-status').value;
+                db.accounts[idx].branch = document.getElementById('upd-branch').value.trim();
+                saveDB();
+                closeModal('update-modal');
+                showToast(`Account ${accNo} updated successfully!`);
+                navigate('view-accounts');
+            }
+        }
+
+        function deleteAccount(accNo) {
+            db.accounts = db.accounts.filter(a => a.accNo !== accNo);
+            saveDB();
+            showToast(`Account ${accNo} removed from registry.`, 'info');
+            navigate('view-accounts');
+        }
+
+        // --- DEPOSIT & TRANSACTIONS MODULE (Deposit.cs) ---
+        function renderTransactionsPage(isAdmin) {
+            const customerAcc = !isAdmin ? getCustomerAccount() : null;
+            const availableAccounts = isAdmin ? db.accounts : (customerAcc ? [customerAcc] : []);
+
+            return `
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 animate-fade-in">
+                    <!-- Transaction Form -->
+                    <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden h-fit">
+                        <div class="px-6 py-4 bg-slate-900 text-white">
+                            <h3 class="font-bold text-base">Process Banking Transaction</h3>
+                            <p class="text-xs text-slate-400">Real-time ledger execution with instant receipt</p>
+                        </div>
+
+                        <form onsubmit="handleTransaction(event, ${isAdmin})" class="p-6 space-y-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 uppercase mb-1.5">Transaction Type</label>
+                                <div class="grid grid-cols-3 gap-2">
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="txnType" value="Deposit" checked onchange="toggleTargetAccField()" class="peer sr-only">
+                                        <div class="py-2 text-center rounded-xl border border-slate-200 peer-checked:border-emerald-600 peer-checked:bg-emerald-50 peer-checked:text-emerald-700 text-xs font-bold transition">
+                                            <i class="fa-solid fa-arrow-down block mb-1"></i>Deposit
+                                        </div>
+                                    </label>
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="txnType" value="Withdrawal" onchange="toggleTargetAccField()" class="peer sr-only">
+                                        <div class="py-2 text-center rounded-xl border border-slate-200 peer-checked:border-rose-600 peer-checked:bg-rose-50 peer-checked:text-rose-700 text-xs font-bold transition">
+                                            <i class="fa-solid fa-arrow-up block mb-1"></i>Withdraw
+                                        </div>
+                                    </label>
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="txnType" value="Transfer" onchange="toggleTargetAccField()" class="peer sr-only">
+                                        <div class="py-2 text-center rounded-xl border border-slate-200 peer-checked:border-blue-600 peer-checked:bg-blue-50 peer-checked:text-blue-700 text-xs font-bold transition">
+                                            <i class="fa-solid fa-right-left block mb-1"></i>Transfer
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 uppercase mb-1.5">Source / Primary Account</label>
+                                <select id="txn-source-acc" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                                    ${availableAccounts.map(a => `
+                                        <option value="${a.accNo}">${a.accNo} — ${a.name} (${formatMoney(a.balance)})</option>
+                                    `).join('')}
+                                </select>
+                            </div>
+
+                            <div id="txn-target-wrapper" class="hidden">
+                                <label class="block text-xs font-bold text-slate-600 uppercase mb-1.5">Beneficiary Account (Transfer To)</label>
+                                <select id="txn-target-acc" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                                    ${db.accounts.map(a => `
+                                        <option value="${a.accNo}">${a.accNo} — ${a.name} (${a.branch})</option>
+                                    `).join('')}
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 uppercase mb-1.5">Amount (LKR)</label>
+                                <input type="number" id="txn-amount" required min="100" step="any" placeholder="e.g. 25000" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-base font-bold text-slate-900 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 uppercase mb-1.5">Remarks / Reference</label>
+                                <input type="text" id="txn-note" placeholder="e.g. Monthly Savings / Bill Payment" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                            </div>
+
+                            <button type="submit" class="w-full py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl text-sm shadow-md transition flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-shield-check"></i> Authorize & Execute
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Transaction History Feed -->
+                    <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                        <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                            <h3 class="font-bold text-slate-900 text-sm">Transaction Audit Log</h3>
+                            <span class="text-xs text-slate-400">Showing latest entries</span>
+                        </div>
+                        <div class="divide-y divide-slate-100 max-h-[540px] overflow-y-auto">
+                            ${(isAdmin ? db.transactions : db.transactions.filter(t => customerAcc && (t.accNo === customerAcc.accNo || t.targetAcc === customerAcc.accNo))).map(t => `
+                                <div class="p-4 px-6 flex items-center justify-between hover:bg-slate-50 transition">
+                                    <div class="flex items-center gap-3.5">
+                                        <div class="w-10 h-10 rounded-xl flex items-center justify-center text-sm ${
+                                            t.type === 'Deposit' ? 'bg-emerald-100 text-emerald-700' :
+                                            t.type === 'Withdrawal' ? 'bg-rose-100 text-rose-700' : 'bg-blue-100 text-blue-700'
+                                        }">
+                                            <i class="fa-solid ${t.type === 'Deposit' ? 'fa-arrow-down' : t.type === 'Withdrawal' ? 'fa-arrow-up' : 'fa-right-left'}"></i>
+                                        </div>
+                                        <div>
+                                            <div class="font-bold text-sm text-slate-900">${t.type} <span class="font-normal text-slate-500">• ${t.accName}</span></div>
+                                            <div class="text-xs text-slate-400">${t.id} • ${t.date} ${t.note ? `• "${t.note}"` : ''}</div>
+                                        </div>
+                                    </div>
+                                    <div class="text-right">
+                                        <div class="font-extrabold text-sm ${t.type === 'Withdrawal' ? 'text-rose-600' : 'text-emerald-600'}">
+                                            ${t.type === 'Withdrawal' ? '-' : '+'}${formatMoney(t.amount)}
+                                        </div>
+                                        <div class="text-[11px] font-mono text-slate-400">${t.accNo}</div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function toggleTargetAccField() {
+            const type = document.querySelector('input[name="txnType"]:checked').value;
+            const wrapper = document.getElementById('txn-target-wrapper');
+            if (type === 'Transfer') {
+                wrapper.classList.remove('hidden');
+            } else {
+                wrapper.classList.add('hidden');
+            }
+        }
+
+        function handleTransaction(e, isAdmin) {
+            e.preventDefault();
+            const type = document.querySelector('input[name="txnType"]:checked').value;
+            const sourceAccNo = document.getElementById('txn-source-acc').value;
+            const targetAccNo = document.getElementById('txn-target-acc').value;
+            const amount = parseFloat(document.getElementById('txn-amount').value);
+            const note = document.getElementById('txn-note').value.trim() || `${type} Transaction`;
+
+            const sourceAcc = db.accounts.find(a => a.accNo === sourceAccNo);
+            if (!sourceAcc) return;
+
+            if (sourceAcc.status !== 'Active') {
+                showToast(`Transaction blocked: Account ${sourceAccNo} is ${sourceAcc.status}.`, 'error');
+                return;
+            }
+
+            if ((type === 'Withdrawal' || type === 'Transfer') && sourceAcc.balance < amount) {
+                showToast('Insufficient account balance!', 'error');
+                return;
+            }
+
+            if (type === 'Transfer') {
+                if (sourceAccNo === targetAccNo) {
+                    showToast('Cannot transfer to the exact same account.', 'error');
+                    return;
+                }
+                const targetAcc = db.accounts.find(a => a.accNo === targetAccNo);
+                if (!targetAcc || targetAcc.status !== 'Active') {
+                    showToast('Beneficiary account is inactive or invalid.', 'error');
+                    return;
+                }
+                sourceAcc.balance -= amount;
+                targetAcc.balance += amount;
+            } else if (type === 'Deposit') {
+                sourceAcc.balance += amount;
+            } else if (type === 'Withdrawal') {
+                sourceAcc.balance -= amount;
+            }
+
+            const txnRecord = {
+                id: 'TXN-' + Math.floor(1000 + Math.random() * 9000),
+                date: new Date().toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }),
+                accNo: sourceAcc.accNo,
+                accName: sourceAcc.name,
+                type,
+                amount,
+                targetAcc: type === 'Transfer' ? targetAccNo : '-',
+                note
+            };
+
+            db.transactions.unshift(txnRecord);
+            saveDB();
+
+            // Show Receipt Modal
+            document.getElementById('rec-date').textContent = txnRecord.date;
+            document.getElementById('rec-amount').textContent = formatMoney(amount);
+            document.getElementById('rec-details').innerHTML = `
+                <div class="flex justify-between"><span class="text-slate-500">Reference ID</span><span class="font-mono font-bold">${txnRecord.id}</span></div>
+                <div class="flex justify-between"><span class="text-slate-500">Transaction Type</span><span class="font-semibold">${type}</span></div>
+                <div class="flex justify-between"><span class="text-slate-500">Account</span><span class="font-mono">${sourceAcc.accNo}</span></div>
+                ${type === 'Transfer' ? `<div class="flex justify-between"><span class="text-slate-500">Beneficiary</span><span class="font-mono">${targetAccNo}</span></div>` : ''}
+                <div class="flex justify-between"><span class="text-slate-500">Updated Balance</span><span class="font-bold text-emerald-700">${formatMoney(sourceAcc.balance)}</span></div>
+            `;
+            const modal = document.getElementById('receipt-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            navigate(isAdmin ? 'transactions' : 'cust-transfer');
+        }
+
+        // --- SYSTEM USERS MODULE (Users.cs) ---
+        function renderUsersPage() {
+            return `
+                <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden animate-fade-in">
+                    <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                        <div>
+                            <h3 class="font-bold text-slate-900 text-base">Registered System Users</h3>
+                            <p class="text-xs text-slate-500">Administrators and linked online customer credentials</p>
+                        </div>
+                        <span class="px-3 py-1 bg-slate-100 text-slate-700 rounded-lg text-xs font-bold">${db.users.length} Total Users</span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 text-[11px] font-bold uppercase text-slate-500 border-b border-slate-200/80">
+                                    <th class="py-3.5 px-6">User ID</th>
+                                    <th class="py-3.5 px-6">Full Name</th>
+                                    <th class="py-3.5 px-6">Email & Phone</th>
+                                    <th class="py-3.5 px-6">Role</th>
+                                    <th class="py-3.5 px-6">Linked Account</th>
+                                    <th class="py-3.5 px-6 text-right">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 text-sm">
+                                ${db.users.map(u => `
+                                    <tr class="hover:bg-slate-50/80 transition">
+                                        <td class="py-3.5 px-6 font-mono text-xs font-bold text-slate-600">${u.id}</td>
+                                        <td class="py-3.5 px-6 font-semibold text-slate-900">${u.name}</td>
+                                        <td class="py-3.5 px-6">
+                                            <div class="text-slate-700">${u.email}</div>
+                                            <div class="text-xs text-slate-400">${u.phone}</div>
+                                        </td>
+                                        <td class="py-3.5 px-6">
+                                            <span class="px-2.5 py-1 rounded-lg text-xs font-bold uppercase ${u.role === 'admin' ? 'bg-slate-900 text-emerald-400' : 'bg-blue-50 text-blue-700'}">
+                                                ${u.role}
+                                            </span>
+                                        </td>
+                                        <td class="py-3.5 px-6 font-mono text-xs text-slate-600">${u.linkedAcc || 'Staff Access'}</td>
+                                        <td class="py-3.5 px-6 text-right">
+                                            <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700">Active</span>
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        // =====================================================================
+        // 8. CUSTOMER PORTAL VIEWS (Customer_Dashboard & Customer_Profile)
+        // =====================================================================
+
+        function getCustomerAccount() {
+            return db.accounts.find(a => a.accNo === currentUser.linkedAcc) || db.accounts[0];
+        }
+
+        function renderCustomerDashboard() {
+            const acc = getCustomerAccount();
+            const myTxns = db.transactions.filter(t => t.accNo === acc.accNo || t.targetAcc === acc.accNo);
+
+            return `
+                <div class="space-y-6 animate-fade-in">
+                    <!-- Top Digital Card & Summary -->
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        <!-- Virtual Debit/Account Card -->
+                        <div class="lg:col-span-5 card-gradient text-white rounded-2xl p-6 shadow-xl flex flex-col justify-between min-h-[210px] relative overflow-hidden">
+                            <div class="absolute right-0 top-0 w-48 h-48 bg-emerald-400/10 rounded-full blur-2xl"></div>
+                            <div class="flex items-center justify-between relative z-10">
+                                <span class="text-xs font-bold uppercase tracking-widest text-emerald-400">${acc.type} Account</span>
+                                <i class="fa-solid fa-wifi rotate-90 text-slate-400"></i>
+                            </div>
+
+                            <div class="my-4 relative z-10">
+                                <p class="text-xs text-slate-300">Available Balance</p>
+                                <h2 class="text-3xl font-extrabold tracking-tight mt-0.5">${formatMoney(acc.balance)}</h2>
+                            </div>
+
+                            <div class="flex items-end justify-between relative z-10 pt-2 border-t border-white/10">
+                                <div>
+                                    <p class="text-[10px] uppercase text-slate-400">Account Number</p>
+                                    <p class="font-mono text-sm font-bold tracking-wider">${acc.accNo}</p>
+                                </div>
+                                <div class="text-right">
+                                    <p class="text-[10px] uppercase text-slate-400">Branch</p>
+                                    <p class="text-xs font-semibold">${acc.branch}</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Quick Customer Actions & Info -->
+                        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200/80 p-6 shadow-sm flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center justify-between mb-4">
+                                    <h3 class="font-bold text-slate-900">Account Holder Summary</h3>
+                                    <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                        Status: ${acc.status}
+                                    </span>
+                                </div>
+                                <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 text-sm">
+                                    <div class="p-3 bg-slate-50 rounded-xl">
+                                        <span class="text-xs text-slate-400 block">Account Holder</span>
+                                        <span class="font-bold text-slate-800">${acc.name}</span>
+                                    </div>
+                                    <div class="p-3 bg-slate-50 rounded-xl">
+                                        <span class="text-xs text-slate-400 block">NIC / ID</span>
+                                        <span class="font-semibold text-slate-800">${acc.nic}</span>
+                                    </div>
+                                    <div class="p-3 bg-slate-50 rounded-xl">
+                                        <span class="text-xs text-slate-400 block">Opened On</span>
+                                        <span class="font-semibold text-slate-800">${acc.created}</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="flex flex-wrap gap-3 mt-6 pt-4 border-t border-slate-100">
+                                <button onclick="navigate('cust-transfer')" class="flex-1 py-2.5 px-4 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 shadow-sm">
+                                    <i class="fa-solid fa-paper-plane"></i> Transfer / Deposit Money
+                                </button>
+                                <button onclick="navigate('cust-profile')" class="flex-1 py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-user-gear"></i> Profile & PIN Settings
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Personal Statement Table -->
+                    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                        <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                            <h3 class="font-bold text-slate-900 text-sm">Mini Statement & Recent Activity</h3>
+                            <span class="text-xs font-semibold text-slate-500">${myTxns.length} Records</span>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50 text-[11px] font-bold uppercase text-slate-500 border-b border-slate-200/80">
+                                        <th class="py-3 px-6">Ref ID</th>
+                                        <th class="py-3 px-6">Date</th>
+                                        <th class="py-3 px-6">Type</th>
+                                        <th class="py-3 px-6">Description</th>
+                                        <th class="py-3 px-6 text-right">Amount</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100 text-sm">
+                                    ${myTxns.length === 0 ? `
+                                        <tr><td colspan="5" class="py-6 text-center text-slate-400">No transactions yet.</td></tr>
+                                    ` : myTxns.map(t => {
+                                        const isIncoming = t.type === 'Deposit' || (t.type === 'Transfer' && t.targetAcc === acc.accNo);
+                                        return `
+                                            <tr class="hover:bg-slate-50/80">
+                                                <td class="py-3.5 px-6 font-mono text-xs font-semibold text-slate-600">${t.id}</td>
+                                                <td class="py-3.5 px-6 text-xs text-slate-500">${t.date}</td>
+                                                <td class="py-3.5 px-6">
+                                                    <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${isIncoming ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}">
+                                                        ${t.type}
+                                                    </span>
+                                                </td>
+                                                <td class="py-3.5 px-6 text-xs text-slate-600">${t.note}</td>
+                                                <td class="py-3.5 px-6 text-right font-bold ${isIncoming ? 'text-emerald-600' : 'text-rose-600'}">
+                                                    ${isIncoming ? '+' : '-'}${formatMoney(t.amount)}
+                                                </td>
+                                            </tr>
+                                        `;
+                                    }).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- CUSTOMER PROFILE MODULE (Customer_Profile.cs) ---
+        function renderCustomerProfile() {
+            const acc = getCustomerAccount();
+            return `
+                <div class="max-w-3xl mx-auto bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden animate-fade-in">
+                    <div class="px-6 py-5 bg-slate-900 text-white flex items-center gap-4">
+                        <div class="w-14 h-14 rounded-2xl bg-emerald-500 text-slate-950 font-extrabold text-xl flex items-center justify-center">
+                            ${acc.name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase()}
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-lg">${acc.name}</h3>
+                            <p class="text-xs text-slate-400">Account No: <span class="font-mono text-emerald-400">${acc.accNo}</span> • ${acc.branch}</p>
+                        </div>
+                    </div>
+
+                    <form onsubmit="handleUpdateCustomerProfile(event)" class="p-6 sm:p-8 space-y-5">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 uppercase mb-1.5">Full Name</label>
+                                <input type="text" id="prof-name" value="${acc.name}" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 uppercase mb-1.5">NIC Number (Read-Only)</label>
+                                <input type="text" value="${acc.nic}" readonly class="w-full px-3.5 py-2.5 bg-slate-100 border border-slate-200 rounded-xl text-sm text-slate-500">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 uppercase mb-1.5">Email Address</label>
+                                <input type="email" id="prof-email" value="${acc.email}" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 uppercase mb-1.5">Phone Number</label>
+                                <input type="text" id="prof-phone" value="${acc.phone}" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                            </div>
+                        </div>
+
+                        <div class="pt-4 border-t border-slate-100">
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Security & ATM PIN</h4>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 uppercase mb-1.5">4-Digit Security PIN</label>
+                                    <input type="password" id="prof-pin" maxlength="4" value="${currentUser.pin || '4321'}" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-mono tracking-widest focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex justify-end pt-4 border-t border-slate-100">
+                            <button type="submit" class="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold rounded-xl text-sm shadow-md transition">
+                                Save Profile Updates
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            `;
+        }
+
+        function handleUpdateCustomerProfile(e) {
+            e.preventDefault();
+            const acc = getCustomerAccount();
+            const newName = document.getElementById('prof-name').value.trim();
+            const newEmail = document.getElementById('prof-email').value.trim();
+            const newPhone = document.getElementById('prof-phone').value.trim();
+            const newPin = document.getElementById('prof-pin').value.trim();
+
+            acc.name = newName;
+            acc.email = newEmail;
+            acc.phone = newPhone;
+
+            currentUser.name = newName;
+            currentUser.email = newEmail;
+            currentUser.phone = newPhone;
+            currentUser.pin = newPin;
+
+            const userIdx = db.users.findIndex(u => u.id === currentUser.id);
+            if (userIdx !== -1) db.users[userIdx] = currentUser;
+
+            saveDB();
+            document.getElementById('sidebar-user-name').textContent = newName;
+            document.getElementById('sidebar-user-email').textContent = newEmail;
+            showToast('Customer profile updated successfully!');
+        }
+    </script>
+</body>
+</html>
